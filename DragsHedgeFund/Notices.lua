@@ -5,7 +5,7 @@
      newer one, you get one message: "Savings Pal X is out. Update it in the CurseForge app."
      Only version numbers are sent. Nothing is sent in combat.
      Only a real release download sends its version: the release zip's .toc has
-     "## X-Release-Build: 1" (added by CurseForgePublishinguild_release_zip.py). A test copy
+     "## X-Release-Build: 1" (added by CurseForgePublishing\build_release_zip.py). A test copy
      without it never tells anyone about a version that isn't on CurseForge yet; it still listens.
   2. Renamed notice: players who used Drags Hedge Fund before see one popup saying it is now Savings Pal.
   3. What's new: after an update, one window lists what changed (from CHANGELOG.md). One shared window for all our addons, a tab each. "/savings news" reopens it.
@@ -133,12 +133,12 @@ end
 -- "/savings news" opens it again. Shared ornate news window for the addon family.
 
 local NEWS = {
+    { v = "1.7.2", date = "2026-12-02", items = { { "Coin labels back", "The Edit saved boxes say Gold, Silver and Copper again (they were blank)." }, { "More of it translated", "Every window and setting now shows in German, French, Spanish, Russian and Chinese too." } }, notes = {  } },
     { v = "1.7.1", date = "2026-11-21", items = { { "Overlay text fixed", "A long goal name no longer runs under the gold numbers. It now stops before them." }, { "Percent saved moved", "How far along a goal is now shows on the line under the bar." } }, notes = {  } },
     { v = "1.7.0", date = "2026-11-21", items = { { "New look", "The window, overlay and mailbox panel have a stone frame with gold corners, new fonts and red gold-edged buttons. Our other addons now look the same." }, { "Tabs show where you are", "This character or Shared goals has a gold line under it." }, { "What's new window", "After an update, one window shows what changed, with a tab for each of our addons you have. Type |cffffffff/savings news|r to see it again." } }, notes = {  } },
     { v = "1.6.0", date = "2026-11-18", items = { { "New look", "The window, overlay and mailbox panel now look like a big WoW tooltip, the same as ProfessionPal, Market Ledger and Battle Buddy." }, { "Gold coach", "The first tip is now about what to do right now: sell grays when a vendor is open, train only what you use while you are still saving, buy a bag for an empty bag slot, or pick up a gathering profession. It only shows a line of text. Type |cffffffff/gg coach|r to turn it off." }, { "Mount goals fixed", "The ready-made mount goals asked for too much gold. Riding is 100 gold at level 40 and 1,000 gold at level 60, and your first mount at each step is free. New goals use those numbers. Goals you already made are not changed." }, { "Five more languages", "Savings Pal now shows its windows, buttons, tips and messages in German, French, Spanish, Russian and Simplified Chinese when your game uses that language. The note in your savings mail stays in English. Only English has been tested in the game. If something looks wrong in your language, please report it." } }, notes = {  } },
     { v = "1.5.2", date = "2026-11-17", items = { { "Each goal shows its share", "Under every goal's bar you now see its percent of each gain and how much is set aside for it right now. Example: goals at 20% and 10% save 30% of each gain, split 20% and 10%." }, { "New look", "The window, overlay and mailbox panel now match ProfessionPal: dark panels, gold titles, flat buttons and easier-to-read text." } }, notes = {  } },
     { v = "1.5.1", date = "2026-11-17", items = { { "Update messages", "now only come from real CurseForge releases, so you never hear about a version that isn't out yet." } }, notes = {  } },
-    { v = "1.5.0", date = "2026-11-16", items = { { "New name: Savings Pal", "Drags Hedge Fund is now called Savings Pal. It's the same addon with the same goals and saved gold. A one-time popup explains this after you update." }, { "New command /savings", "The old |cffffffff/gg|r, |cffffffff/hedge|r and |cffffffff/dhf|r still work." }, { "Update notices", "If someone in your guild or group has a newer version, you get one message saying an update is out in the CurseForge app. Only version numbers are shared, and nothing is sent in combat." } }, notes = {  } },
 }                 -- { { v = "1.2.5", date = "...", items = { "..." }, notes = { "..." } }, ... } newest first
 local ICON = "Interface\\Icons\\INV_Misc_Coin_01"
 local SLASH_KEY, SLASH = "DRAGSHEDGEFUND", "/savings"

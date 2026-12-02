@@ -2,6 +2,13 @@
 
 Every released version, newest first.
 
+## 1.7.2 (2026-12-02)
+
+- **Coin labels back.** The Edit saved boxes say Gold, Silver and Copper again (they were blank).
+- **More of it translated.** Every window and setting now shows in German, French, Spanish, Russian and Chinese too.
+
+Type `/reload` after updating.
+
 ## 1.7.1 (2026-11-21)
 
 - **Overlay text fixed.** A long goal name no longer runs under the gold numbers. It now stops before them.

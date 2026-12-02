@@ -69,6 +69,7 @@ Four free addons with one shared look. Use one, or all four.
 
 ## What's new
 
+- **1.7.2:** the Edit saved boxes say Gold, Silver and Copper again, and every window is translated into German, French, Spanish, Russian and Chinese. Type `/reload` after updating.
 - **1.7.1:** a long goal name no longer runs under the gold numbers on the overlay. Type `/reload` after updating.
 - **1.7.0:** a new look for the window, overlay and mailbox panel, and a What's new window after updates. Fully restart WoW after updating (new files were added).
 - **1.5.2:** each goal shows its percent and how much is set aside for it, and a new look that matches ProfessionPal. Fully restart WoW after updating (a new file was added).

@@ -210,6 +210,7 @@ local function BuildSetup(s)
         local x = (i - 2) * 82
         local caption = text(editor, 13, 1, 1, 1)
         caption:SetPoint("TOP", x, -57)
+        caption:SetText(label)
         local field = editBox(editor, 64, true, i == 1 and 10 or 2)
         field:SetPoint("TOP", x, -77)
         editor.coins[i] = field
