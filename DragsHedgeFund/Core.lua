@@ -471,18 +471,23 @@ ev:RegisterEvent("PLAYER_REGEN_ENABLED")
 ev:RegisterEvent("PLAYER_REGEN_DISABLED")
 ev:RegisterEvent("BAG_UPDATE_DELAYED")
 ev:RegisterEvent("SKILL_LINES_CHANGED")
-ev:SetScript("OnEvent", function(_, e)
+ev:SetScript("OnEvent", function(_, e, isInitialLogin, isReloadingUi)
     if e == "PLAYER_LOGIN" then
         GG.InitDB()
+        GG.awaitingInitialMoney = true
         GG.OnMoney(true)
         GG.ScanGrays()
         if GG.BuildUI then GG.BuildUI() end
     elseif not GG.db then
         return
     elseif e == "PLAYER_ENTERING_WORLD" then
-        -- Zoning must not erase a gain observed before the next money event.
-        GG.OnMoney()
+        -- On initial login or reload, GetMoney() may have read 0 at PLAYER_LOGIN: capture the real baseline silently.
+        -- On normal zoning, keep tracking gains so zoning never erases an observed gain.
+        local initial = GG.awaitingInitialMoney and (isInitialLogin or isReloadingUi)
+        GG.awaitingInitialMoney = false
+        GG.OnMoney(initial and true or nil)
     elseif e == "PLAYER_MONEY" then
+        GG.awaitingInitialMoney = false
         GG.OnMoney()
     elseif e == "BAG_UPDATE_DELAYED" then
         GG.ScanGrays()

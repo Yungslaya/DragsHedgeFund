@@ -63,7 +63,9 @@ local function inCombat() return (InCombatLockdown and InCombatLockdown()) or fa
 local function popup(key, text)
     if inCombat() then state.pending[key] = text; return end
     local id = "NOTICE_" .. PREFIX .. "_" .. key
-    StaticPopupDialogs[id] = { text = text, button1 = OKAY or "Okay", timeout = 0, whileDead = true,
+    -- StaticPopup feeds .text into SetFormattedText, so escape any literal %.
+    local safeText = type(text) == "string" and text:gsub("%%", "%%%%") or ""
+    StaticPopupDialogs[id] = { text = safeText, button1 = OKAY or "Okay", timeout = 0, whileDead = true,
         hideOnEscape = true, preferredIndex = 3 }
     if StaticPopup_Show then StaticPopup_Show(id) end
 end
@@ -74,14 +76,42 @@ end
 
 -- ---------- 1. new version check ----------
 
-local function tellNewer(version)
-    if state.told[version] then return end
+local TRUSTED_CHANNELS = { GUILD = true, PARTY = true, RAID = true, INSTANCE_CHAT = true }
+
+local function validVersion(v)
+    return type(v) == "string" and v:match("^%d+%.%d+%.%d+$") ~= nil
+end
+
+local function sameName(a, b)
+    if type(a) ~= "string" or type(b) ~= "string" then return false end
+    a, b = a:lower(), b:lower()
+    if a == b then return true end
+    return a:match("^([^%-]+)") == b:match("^([^%-]+)")
+end
+
+local function trustedWhisper(sender)
+    if type(sender) ~= "string" or sender == "" then return false end
+    local short = sender:match("^([^%-]+)")
+    if UnitInParty and (UnitInParty(sender) or (short and UnitInParty(short))) then return true end
+    if UnitInRaid and (UnitInRaid(sender) or (short and UnitInRaid(short))) then return true end
+    if IsInGuild and IsInGuild() and GetNumGuildMembers and GetGuildRosterInfo then
+        local total = GetNumGuildMembers() or 0
+        for i = 1, total do
+            local name = GetGuildRosterInfo(i)
+            if sameName(name, sender) then return true end
+        end
+    end
+    return false
+end
+
+local function tellNewer(version, save)
+    if not validVersion(version) or state.told[version] then return end
     state.told[version] = true
     local n = store()
-    n.newest = version
+    if save ~= false then n.newest = version end
     say(version .. " is out (you have " .. tostring(mine) .. "). Update it in the CurseForge app.")
-    if n.popupFor ~= version then
-        n.popupFor = version
+    if n.popupFor ~= version and (not validVersion(n.popupFor) or newer(version, n.popupFor)) then
+        if save ~= false then n.popupFor = version end
         popup("update", NAME .. " " .. version .. " is out.\n\nYou have " .. tostring(mine) ..
             ".\nUpdate it in the CurseForge app.")
     end
@@ -104,13 +134,16 @@ local function announce()
 end
 
 local function heard(prefix, message, channel, sender)
-    prefix, message, sender = plain(prefix), plain(message), plain(sender)
+    prefix, message, channel, sender = plain(prefix), plain(message), plain(channel), plain(sender)
     if prefix ~= PREFIX or type(message) ~= "string" then return end
-    local version = message:match("^V:(.+)$")
+    local version = message:match("^V:(%d+%.%d+%.%d+)$")
     if not version or not mine then return end
+    local fromGroup = TRUSTED_CHANNELS[channel] == true
+    local fromWhisper = channel == "WHISPER" and trustedWhisper(sender)
+    if not (fromGroup or fromWhisper) then return end
     if newer(version, mine) then
-        tellNewer(version)
-    elseif newer(mine, version) and type(sender) == "string" and not state.replied[sender] then
+        tellNewer(version, fromGroup)
+    elseif fromGroup and newer(mine, version) and type(sender) == "string" and not state.replied[sender] then
         -- they are behind: tell them once, privately, so they get the notice too
         state.replied[sender] = true
         send("WHISPER", sender)
@@ -133,12 +166,12 @@ end
 -- "/savings news" opens it again. Shared ornate news window for the addon family.
 
 local NEWS = {
+    { v = "1.7.3", date = "2026-12-06", items = { { "Shared Goals across alts", "Alts on the same realm now really share their goals. Older shared goals move over by themselves when each alt logs in. If that would make more than 5, the extra goals are kept aside and a chat line tells you." }, { "Alt gold kept right", "The Characters list keeps each alt's real gold. Each alt shows its gold after it logs in once." }, { "No surprise at login", "Logging in or reloading no longer counts the gold you already have as new money." }, { "Safer version alerts", "Only your group or guild can tell you a newer version is out, and odd messages are ignored." } }, notes = {  } },
     { v = "1.7.2", date = "2026-12-02", items = { { "Coin labels back", "The Edit saved boxes say Gold, Silver and Copper again (they were blank)." }, { "More of it translated", "Every window and setting now shows in German, French, Spanish, Russian and Chinese too." } }, notes = {  } },
     { v = "1.7.1", date = "2026-11-21", items = { { "Overlay text fixed", "A long goal name no longer runs under the gold numbers. It now stops before them." }, { "Percent saved moved", "How far along a goal is now shows on the line under the bar." } }, notes = {  } },
     { v = "1.7.0", date = "2026-11-21", items = { { "New look", "The window, overlay and mailbox panel have a stone frame with gold corners, new fonts and red gold-edged buttons. Our other addons now look the same." }, { "Tabs show where you are", "This character or Shared goals has a gold line under it." }, { "What's new window", "After an update, one window shows what changed, with a tab for each of our addons you have. Type |cffffffff/savings news|r to see it again." } }, notes = {  } },
     { v = "1.6.0", date = "2026-11-18", items = { { "New look", "The window, overlay and mailbox panel now look like a big WoW tooltip, the same as ProfessionPal, Market Ledger and Battle Buddy." }, { "Gold coach", "The first tip is now about what to do right now: sell grays when a vendor is open, train only what you use while you are still saving, buy a bag for an empty bag slot, or pick up a gathering profession. It only shows a line of text. Type |cffffffff/gg coach|r to turn it off." }, { "Mount goals fixed", "The ready-made mount goals asked for too much gold. Riding is 100 gold at level 40 and 1,000 gold at level 60, and your first mount at each step is free. New goals use those numbers. Goals you already made are not changed." }, { "Five more languages", "Savings Pal now shows its windows, buttons, tips and messages in German, French, Spanish, Russian and Simplified Chinese when your game uses that language. The note in your savings mail stays in English. Only English has been tested in the game. If something looks wrong in your language, please report it." } }, notes = {  } },
     { v = "1.5.2", date = "2026-11-17", items = { { "Each goal shows its share", "Under every goal's bar you now see its percent of each gain and how much is set aside for it right now. Example: goals at 20% and 10% save 30% of each gain, split 20% and 10%." }, { "New look", "The window, overlay and mailbox panel now match ProfessionPal: dark panels, gold titles, flat buttons and easier-to-read text." } }, notes = {  } },
-    { v = "1.5.1", date = "2026-11-17", items = { { "Update messages", "now only come from real CurseForge releases, so you never hear about a version that isn't out yet." } }, notes = {  } },
 }                 -- { { v = "1.2.5", date = "...", items = { "..." }, notes = { "..." } }, ... } newest first
 local ICON = "Interface\\Icons\\INV_Misc_Coin_01"
 local SLASH_KEY, SLASH = "DRAGSHEDGEFUND", "/savings"
@@ -445,7 +478,7 @@ f:SetScript("OnEvent", function(_, event, a, b, c, d)
         if chat.RegisterAddonMessagePrefix then pcall(chat.RegisterAddonMessagePrefix, PREFIX) end
     elseif event == "PLAYER_LOGIN" then
         local n = store()
-        if n.newest and newer(n.newest, mine) then
+        if validVersion(n.newest) and newer(n.newest, mine) then
             if C_Timer then C_Timer.After(12, function() tellNewer(n.newest) end) end
         else
             n.newest = nil

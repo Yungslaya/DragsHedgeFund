@@ -2,6 +2,15 @@
 
 Every released version, newest first.
 
+## 1.7.3 (2026-12-06)
+
+- **Shared Goals across alts.** Alts on the same realm now really share their goals. Older shared goals move over by themselves when each alt logs in. If that would make more than 5, the extra goals are kept aside and a chat line tells you.
+- **Alt gold kept right.** The Characters list keeps each alt's real gold. Each alt shows its gold after it logs in once.
+- **No surprise at login.** Logging in or reloading no longer counts the gold you already have as new money.
+- **Safer version alerts.** Only your group or guild can tell you a newer version is out, and odd messages are ignored.
+
+Type `/reload` after updating.
+
 ## 1.7.2 (2026-12-02)
 
 - **Coin labels back.** The Edit saved boxes say Gold, Silver and Copper again (they were blank).

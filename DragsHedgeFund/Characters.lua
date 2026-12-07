@@ -92,26 +92,131 @@ function GG.SetScope(shared)
     if GG.Show then GG.Show("main") end
 end
 
+local function mergeSharedBucket(dst, src)
+    if type(src) ~= "table" or type(src.shared) ~= "table" then return true end
+    -- never merge a bucket into itself: the loops below would append to the list they read, forever
+    if src == dst or src.shared == dst.shared then return false end
+    local target = dst.shared
+    local idMap, keptGoals, keptSet = {}, {}, {}
+    -- read from copies, so adding to the target can never feed the loop
+    local goals, log = {}, {}
+    for i, g in ipairs(src.shared.goals or {}) do goals[i] = g end
+    for i, e in ipairs(src.shared.log or {}) do log[i] = e end
+    for _, g in ipairs(goals) do
+        local existing
+        for _, cur in ipairs(target.goals) do
+            if cur.name == g.name then existing = cur break end
+        end
+        if existing then
+            idMap[g.id] = existing.id
+            existing.saved = (existing.saved or 0) + (g.saved or 0)
+            existing.owed = (existing.owed or 0) + (g.owed or 0)
+            if type(g.seeded) == "table" then
+                existing.seeded = existing.seeded or {}
+                for k, v in pairs(g.seeded) do existing.seeded[k] = v end
+            end
+        elseif #target.goals < GG.MAX_GOALS then
+            local newId = target.nextId
+            target.nextId = newId + 1
+            idMap[g.id] = newId
+            local copy = { id = newId, name = g.name, amount = g.amount, pct = g.pct,
+                saved = g.saved or 0, owed = g.owed or 0, metSound = g.metSound }
+            if type(g.seeded) == "table" then
+                copy.seeded = {}
+                for k, v in pairs(g.seeded) do copy.seeded[k] = v end
+            end
+            target.goals[#target.goals + 1] = copy
+        else
+            keptGoals[#keptGoals + 1] = g
+            keptSet[g.id] = true
+        end
+    end
+    local keptLog = {}
+    local mergedAny = false
+    for _, e in ipairs(log) do
+        local parts, rem, hasMapped = {}, {}, false
+        local kParts, kRem, hasKept = {}, {}, false
+        for id, c in pairs(e.parts or {}) do
+            local nid = idMap[id]
+            if nid then parts[nid] = (parts[nid] or 0) + c; hasMapped = true
+            elseif keptSet[id] then kParts[id] = c; hasKept = true end
+        end
+        for id, c in pairs(e.remaining or {}) do
+            local nid = idMap[id]
+            if nid then rem[nid] = (rem[nid] or 0) + c; hasMapped = true
+            elseif keptSet[id] then kRem[id] = c; hasKept = true end
+        end
+        if hasMapped or not hasKept then
+            local copy = {}
+            for k, v in pairs(e) do copy[k] = v end
+            copy.parts, copy.remaining = parts, rem
+            target.log[#target.log + 1] = copy
+            mergedAny = true
+        end
+        if hasKept then
+            local keep = {}
+            for k, v in pairs(e) do keep[k] = v end
+            keep.parts, keep.remaining = kParts, kRem
+            keptLog[#keptLog + 1] = keep
+        end
+    end
+    if mergedAny and #target.log > 1 then
+        table.sort(target.log, function(a, b) return (a.t or 0) < (b.t or 0) end)
+    end
+    if #keptGoals > 0 then
+        src.shared.goals = keptGoals
+        src.shared.log = keptLog
+        return false
+    end
+    return true
+end
+
 local init = GG.InitDB
 function GG.InitDB()
     -- The original per-character store stays intact, including all old goals.
     GG.realmAccount, GG.activeScope = nil, nil
     init()
     GG.personal = DragsHedgeFundDB
-    local name, realm = GG.safe(UnitFullName, "player")
-    name = name or GG.safe(UnitName, "player") or "Player"
-    realm = type(realm) == "string" and realm ~= "" and realm or GG.safe(GetRealmName) or "Unknown realm"
-    GG.characterName, GG.characterRealm = name, realm
+    local fullName, fullRealm = GG.safe(UnitFullName, "player")
+    local name = fullName or GG.safe(UnitName, "player") or "Player"
+    -- Forever puts the character's last name in UnitFullName's 2nd return, so use GetRealmName() first.
+    local realRealm = GG.safe(GetRealmName)
+    if type(realRealm) ~= "string" or realRealm == "" then realRealm = nil end
     local guid = GG.safe(UnitGUID, "player")
-    GG.characterKey = type(guid) == "string" and guid or (realm .. ":" .. name)
+    GG.characterKey = type(guid) == "string" and guid or ((realRealm or "Unknown realm") .. ":" .. name)
     DragsHedgeFundAccountDB = DragsHedgeFundAccountDB or { characters = {}, realms = {} }
     GG.account = DragsHedgeFundAccountDB
     GG.account.characters = GG.account.characters or {}
     GG.account.realms = GG.account.realms or {}
+    local savedRealm = type(GG.personal.realm) == "string" and GG.personal.realm ~= "" and GG.personal.realm or nil
+    local realm = realRealm or savedRealm or "Unknown realm"
+    if realRealm then GG.personal.realm = realRealm end
+    GG.characterName, GG.characterRealm = name, realm
+    if type(guid) ~= "string" then GG.characterKey = realm .. ":" .. name end
     local data = GG.account.realms[realm]
     if not data then
         data = { mode = "personal", shared = { version = 3, goals = {}, log = {}, nextId = 1, pct = 20 } }
         GG.account.realms[realm] = data
+    end
+    -- Carry over this character's old fake realm bucket (from UnitFullName's last name) or blank realm,
+    -- without ever merging real realms or flipping other characters' scope.
+    if realRealm then
+        local function carry(oldKey)
+            local old = GG.account.realms[oldKey]
+            if not old then return end
+            if old.mode == "shared" and not GG.personal.scope then GG.personal.scope = "shared" end
+            if mergeSharedBucket(data, old) then
+                GG.account.realms[oldKey] = nil
+            else
+                print("|cffffd700Savings Pal:|r some old shared goals did not fit (5 goal max) and were kept aside.")
+            end
+        end
+        if type(fullRealm) == "string" and fullRealm ~= "" and fullRealm ~= realRealm then
+            carry(fullRealm)
+        end
+        if GG.account.realms[""] then
+            carry("")
+        end
     end
     GG.realmAccount = data
     GG.activeScope = GG.personal.scope or data.mode
@@ -263,7 +368,4 @@ function GG.ApplyPool(plan)
     GG.RecordWallet()
     return true, plan.total
 end
-
-local logout = CreateFrame("Frame")
-logout:RegisterEvent("PLAYER_LOGOUT")
-logout:SetScript("OnEvent", function() if GG.account then GG.RecordWallet() end end)
+-- Wallet is saved on login, money changes, and goal actions (not PLAYER_LOGOUT, where GetMoney() can read 0).
