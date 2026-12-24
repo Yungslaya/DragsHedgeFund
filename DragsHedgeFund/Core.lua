@@ -173,6 +173,7 @@ function GG.InitDB()
     if db.miniLock == nil then db.miniLock = fresh end
     if db.miniTips == nil then db.miniTips = not fresh end
     if db.miniHideCombat == nil then db.miniHideCombat = fresh end
+    if db.spendTip == nil then db.spendTip = true end
     if db.sound == nil then db.sound = not fresh end
     GG.db = db
     local available, adjusted = 100, false

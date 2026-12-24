@@ -2,6 +2,14 @@
 
 Every released version, newest first.
 
+## 1.8.0 (2026-12-24)
+
+- **Know before you buy.** Point at an item at a vendor, or a skill at a trainer, and the tooltip says when buying it would use your savings, and how much. You can turn it off in Options.
+- **Tidier Goals page.** Adding a goal now sits right under your goals, with no big empty space.
+- **Cleaner home page.** The gold of all your characters sits inside the top card.
+
+Type `/reload` after updating.
+
 ## 1.7.3 (2026-12-06)
 
 - **Shared Goals across alts.** Alts on the same realm now really share their goals. Older shared goals move over by themselves when each alt logs in. If that would make more than 5, the extra goals are kept aside and a chat line tells you.

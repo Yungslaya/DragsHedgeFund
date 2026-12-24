@@ -4,6 +4,7 @@ local _, GG = ...
 GG.AddLocale("esES", {
     ["Your goals"] = "Tus metas",
     ["My goal"] = "Mi meta",
+    ["Warn on vendor and trainer prices"] = "Avisar en precios de vendedores e instructores",
     ["Add a goal"] = "Añadir una meta",
     ["Shared goals"] = "Metas compartidas",
     ["This character"] = "Este personaje",
@@ -124,6 +125,7 @@ GG.AddLocale("esES", {
     ["Quests pay gold. Do them all."] = "Las misiones dan oro. Hazlas todas.",
     ["Keep looted food for later."] = "Guarda la comida saqueada para después.",
 }, {
+    { "^Uses (.+) of your savings$", "Usa %1 de tus ahorros" },
     { "^|cffffd100Vendor is open:|r sell grays, (.+)$", "|cffffd100Vendedor abierto:|r vende lo gris, %1" },
     { "^|cffffd100Trainer:|r learn only what you use$", "|cffffd100Instructor:|r aprende solo lo que usas" },
     { "^|cffffd100Bags full:|r sell grays, (.+)$", "|cffffd100Bolsas llenas:|r vende lo gris, %1" },

@@ -69,6 +69,7 @@ Four free addons with one shared look. Use one, or all four.
 
 ## What's new
 
+- **1.8.0:** Vendor and trainer tooltips say when buying something would use your savings, and the Goals page is tidier. Type `/reload` after updating.
 - **1.7.3:** Shared Goals now work across alts on the same realm, each alt's gold is kept right, and logging in no longer counts the gold you already have as new money. Type `/reload` after updating.
 - **1.7.2:** the Edit saved boxes say Gold, Silver and Copper again, and every window is translated into German, French, Spanish, Russian and Chinese. Type `/reload` after updating.
 - **1.7.1:** a long goal name no longer runs under the gold numbers on the overlay. Type `/reload` after updating.

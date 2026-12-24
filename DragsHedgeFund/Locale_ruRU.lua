@@ -4,6 +4,7 @@ local _, GG = ...
 GG.AddLocale("ruRU", {
     ["Your goals"] = "Ваши цели",
     ["My goal"] = "Моя цель",
+    ["Warn on vendor and trainer prices"] = "Предупреждать о ценах торговцев и учителей",
     ["Add a goal"] = "Добавить цель",
     ["Shared goals"] = "Общие цели",
     ["This character"] = "Этот персонаж",
@@ -124,6 +125,7 @@ GG.AddLocale("ruRU", {
     ["Quests pay gold. Do them all."] = "За задания платят золотом. Выполняйте все.",
     ["Keep looted food for later."] = "Сохраняйте найденную еду.",
 }, {
+    { "^Uses (.+) of your savings$", "Возьмёт %1 из ваших накоплений" },
     { "^|cffffd100Vendor is open:|r sell grays, (.+)$", "|cffffd100Торговец открыт:|r продайте серое, %1" },
     { "^|cffffd100Trainer:|r learn only what you use$", "|cffffd100Учитель:|r учите только нужное" },
     { "^|cffffd100Bags full:|r sell grays, (.+)$", "|cffffd100Сумки полны:|r продайте серое, %1" },

@@ -87,3 +87,38 @@ ev:SetScript("OnEvent", function(_, e)
     if e == "MERCHANT_SHOW" and GG.ScanGrays then GG.ScanGrays() end
     if GG.Refresh then GG.Refresh() end
 end)
+
+------------------------------------------------------------ vendor and trainer prices
+-- Point at something you could buy: when paying for it would use gold you set aside, the tooltip says
+-- how much. Display only. Options > "Warn on vendor and trainer prices" turns it off.
+function GG.SpendWarning(price)
+    if not GG.db or GG.db.spendTip == false or not GG.isNum(price) or price <= 0 then return end
+    local spend, bags = GG.CanSpend()
+    if price > bags then return end        -- you can't pay it anyway
+    local short = price - math.max(spend, 0)
+    if short <= 0 then return end
+    return "Uses " .. GG.Money(short) .. " of your savings"
+end
+
+local function warn(tooltip, price)
+    local line = GG.SpendWarning(price)
+    if not line then return end
+    tooltip:AddLine("|cffffd700Savings Pal:|r " .. GG.T(line), 1, 0.35, 0.3, true)
+    tooltip:Show()
+end
+
+if hooksecurefunc and GameTooltip then
+    if GameTooltip.SetMerchantItem and C_MerchantFrame and C_MerchantFrame.GetItemInfo then
+        hooksecurefunc(GameTooltip, "SetMerchantItem", function(tooltip, index)
+            local info = GG.safe(C_MerchantFrame.GetItemInfo, index)
+            if type(info) == "table" then GG.safe(warn, tooltip, info.price) end
+        end)
+    end
+    if GameTooltip.SetTrainerService and GetTrainerServiceCost then
+        hooksecurefunc(GameTooltip, "SetTrainerService", function(tooltip, index)
+            local _, kind = GG.safe(GetTrainerServiceInfo, index)
+            if kind ~= "available" then return end               -- known already, or not trainable yet
+            GG.safe(warn, tooltip, (GG.safe(GetTrainerServiceCost, index)))
+        end)
+    end
+end

@@ -4,6 +4,7 @@ local _, GG = ...
 GG.AddLocale("zhCN", {
     ["Your goals"] = "你的目标",
     ["My goal"] = "我的目标",
+    ["Warn on vendor and trainer prices"] = "在商人和训练师价格上提醒",
     ["Add a goal"] = "添加目标",
     ["Shared goals"] = "共享目标",
     ["This character"] = "当前角色",
@@ -124,6 +125,7 @@ GG.AddLocale("zhCN", {
     ["Quests pay gold. Do them all."] = "任务会给金币。全部做完。",
     ["Keep looted food for later."] = "把拾取的食物留着以后用。",
 }, {
+    { "^Uses (.+) of your savings$", "会用掉你存款中的 %1" },
     { "^|cffffd100Vendor is open:|r sell grays, (.+)$", "|cffffd100商人已打开：|r卖掉灰色物品，%1" },
     { "^|cffffd100Trainer:|r learn only what you use$", "|cffffd100训练师：|r只学你会用的" },
     { "^|cffffd100Bags full:|r sell grays, (.+)$", "|cffffd100背包已满：|r卖掉灰色物品，%1" },

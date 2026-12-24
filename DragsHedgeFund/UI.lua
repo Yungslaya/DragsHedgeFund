@@ -73,23 +73,23 @@ local function BuildMain(m)
     m.spendLabel:SetPoint("TOP", 0, -50)
     m.spendLabel:SetText("CAN SPEND")
     m.spend = text(m, 32)
-    m.spend:SetPoint("TOP", 0, -74)
+    m.spend:SetPoint("TOP", 0, -68)
     m.accountTotal = text(m, 14, unpack(GG.C.gray))
-    m.accountTotal:SetPoint("TOP", 0, -114)
+    m.accountTotal:SetPoint("TOP", 0, -106)
     m.accountTotal:SetWidth(W - 48)
 
     m.owedLabel = text(m, 15, unpack(GG.C.gold))
-    m.owedLabel:SetPoint("TOP", -W / 4 + 10, -134)
+    m.owedLabel:SetPoint("TOP", -W / 4 + 10, -138)
     m.owedLabel:SetText((GG.IsShared() and "PUT AWAY HERE" or "PUT AWAY") .. "  (" .. GG.TotalPct() .. "% of gains)")
     m.owed = text(m, 24)
-    m.owed:SetPoint("TOP", -W / 4 + 10, -155)
+    m.owed:SetPoint("TOP", -W / 4 + 10, -157)
     m.storedLabel = text(m, 15, unpack(GG.C.gray))
-    m.storedLabel:SetPoint("TOP", W / 4 - 10, -134)
+    m.storedLabel:SetPoint("TOP", W / 4 - 10, -138)
     m.storedLabel:SetText("STORED")
     m.stored = text(m, 24)
-    m.stored:SetPoint("TOP", W / 4 - 10, -155)
+    m.stored:SetPoint("TOP", W / 4 - 10, -157)
     m.saveBtn = button(m, "I put it away", 180, 28, 16, function() GG.ConfirmSaved(); GG.Refresh() end)
-    m.saveBtn:SetPoint("TOP", 0, -187)
+    m.saveBtn:SetPoint("TOP", 0, -190)
 
     m.none = text(m, 17, unpack(GG.C.gray))
     m.none:SetPoint("TOP", 0, -242)
@@ -187,10 +187,10 @@ end
 local ROW_H = 48
 local function BuildSetup(s)
     s.head = text(s, 19, 0.94, 0.78, 0.47)
-    s.head:SetPoint("TOP", 0, -36)
+    s.head:SetPoint("TOP", 0, -44)
     s.head:SetText("Your goals")
     s.none = text(s, 15, 0.8, 0.8, 0.8)
-    s.none:SetPoint("TOP", 0, -70)
+    s.none:SetPoint("TOP", 0, -84)
     s.none:SetText("No goals yet. Add one below.")
 
     s.rows = {}
@@ -248,7 +248,7 @@ local function BuildSetup(s)
     for i = 1, GG.MAX_GOALS do
         local r = CreateFrame("Frame", nil, s)
         r:SetSize(W - 40, ROW_H - 2)
-        r:SetPoint("TOPLEFT", 20, -60 - (i - 1) * ROW_H)
+        r:SetPoint("TOPLEFT", 20, -72 - (i - 1) * ROW_H)
         r.name = text(r, 14, 0.94, 0.78, 0.47, "LEFT")
         r.name:SetPoint("TOPLEFT", 2, -2)
         r.name:SetWidth(260)
@@ -299,13 +299,17 @@ local function BuildSetup(s)
         s.rows[i] = r
     end
 
-    local y = -60 - GG.MAX_GOALS * ROW_H - 6
-    s.add = text(s, 17, 0.94, 0.78, 0.47)
+    -- everything about adding a goal sits in one part that follows the last goal (RefreshSetup moves it)
+    local form = CreateFrame("Frame", nil, s)
+    form:SetSize(W, 230)
+    s.form = form
+    local y = 0
+    s.add = text(form, 17, 0.94, 0.78, 0.47)
     s.add:SetPoint("TOP", 0, y)
     s.add:SetText("Add a goal")
     s.presets = {}
     for i, p in ipairs(GG.PRESETS) do
-        local b = button(s, p.name, 280, 28, 14, function()
+        local b = button(form, p.name, 280, 28, 14, function()
             local ok, why = GG.PickPreset(p.key)
             s.msg:SetText(ok and "" or why)
             GG.Refresh()
@@ -315,20 +319,20 @@ local function BuildSetup(s)
         s.presets[i] = b
     end
     y = y - 22 - #GG.PRESETS * 32
-    s.note = text(s, 12, 0.8, 0.8, 0.8)
+    s.note = text(form, 12, 0.8, 0.8, 0.8)
     s.note:SetPoint("TOP", 0, y)
 
-    local nl = text(s, 14, 1, 1, 1, "RIGHT")
-    nl:SetPoint("TOPRIGHT", s, "TOPLEFT", 82, y - 24)
+    local nl = text(form, 14, 1, 1, 1, "RIGHT")
+    nl:SetPoint("TOPRIGHT", form, "TOPLEFT", 82, y - 24)
     nl:SetText("Name:")
-    s.name = editBox(s, 150, false, 30)
+    s.name = editBox(form, 150, false, 30)
     s.name:SetPoint("TOPLEFT", 92, y - 18)
-    local gl = text(s, 14, 1, 1, 1, "RIGHT")
-    gl:SetPoint("TOPRIGHT", s, "TOPLEFT", 82, y - 56)
+    local gl = text(form, 14, 1, 1, 1, "RIGHT")
+    gl:SetPoint("TOPRIGHT", form, "TOPLEFT", 82, y - 56)
     gl:SetText("Gold:")
-    s.gold = editBox(s, 80, true, 6)
+    s.gold = editBox(form, 80, true, 6)
     s.gold:SetPoint("TOPLEFT", 92, y - 50)
-    s.addBtn = button(s, "Add", 80, 28, 15, function()
+    s.addBtn = button(form, "Add", 80, 28, 15, function()
         local gold = tonumber(s.gold:GetText() or "")
         local name = (s.name:GetText() or ""):gsub("^%s+", ""):gsub("%s+$", "")
         if not gold or gold <= 0 then s.msg:SetText("Type how much gold.") return end
@@ -341,9 +345,9 @@ local function BuildSetup(s)
     end)
     s.addBtn:SetPoint("LEFT", s.gold, "RIGHT", 14, 0)
 
-    s.msg = text(s, 14, 1, 0.3, 0.3)
+    s.msg = text(form, 14, 1, 0.3, 0.3)
     s.msg:SetPoint("TOP", 0, y - 86)
-    s.countNote = text(s, 13, 0.8, 0.8, 0.8)
+    s.countNote = text(form, 13, 0.8, 0.8, 0.8)
     s.countNote:SetPoint("TOP", 0, y - 106)
     s.countNote:SetWidth(W - 48)
     s.countNote:SetWordWrap(true)
@@ -510,7 +514,7 @@ function GG.BuildUI()
     F.options=CreateFrame("Frame",nil,F);F.options:SetAllPoints(F.main)
     F.optionChecks={}
     for i,entry in ipairs({{"mini","Show savings overlay"},{"miniHideCombat","Hide overlay in combat"},
-        {"miniLock","Lock overlay position"},{"miniTips","Show gold-making tips on overlay"},{"sound","Play savings warning and goal sounds"}}) do
+        {"miniLock","Lock overlay position"},{"miniTips","Show gold-making tips on overlay"},{"spendTip","Warn on vendor and trainer prices"},{"sound","Play savings warning and goal sounds"}}) do
         local key,label=unpack(entry)
         local c=CreateFrame("CheckButton",nil,F.options,"UICheckButtonTemplate")
         c:SetPoint("TOPLEFT",24,-54-(i-1)*42)
@@ -519,7 +523,7 @@ function GG.BuildUI()
         F.optionChecks[key]=c
     end
     local starter=button(F.options,"Use starter setup",185,28,14,function() GG.StarterSetup() end)
-    starter:SetPoint("TOPLEFT",30,-280)
+    starter:SetPoint("TOPLEFT",30,-322)
     local restore=button(F.options,"Restore my setup",185,28,14,function() GG.StarterSetup(true) end)
     restore:SetPoint("LEFT",starter,"RIGHT",12,0)
 
@@ -587,7 +591,10 @@ local function RefreshSetup(s)
         b:SetText(p.name .. "  (" .. GG.Commas(GG.PresetGold(p)) .. "g)")
     end
     s.note:SetText("Each gain: " .. GG.TotalPct() .. "% saved (100% max)")
-    F:SetHeight(656)
+    local used = 72 + max(#goals, 1) * ROW_H + 10
+    s.form:ClearAllPoints()
+    s.form:SetPoint("TOPLEFT", s, "TOPLEFT", 0, -used)
+    F:SetHeight(36 + used + 230 + 56)
 end
 
 local function RefreshMain(m)
@@ -690,7 +697,7 @@ function GG.Refresh()
     DragbagEmporiumTheme.Select(F.sharedBtn, GG.IsShared())
     if F.view == "options" then
         for key,c in pairs(F.optionChecks) do c:SetChecked(GG.db[key] and true or false) end
-        F:SetHeight(420)
+        F:SetHeight(462)
     elseif F.view == "characters" then RefreshCharacters(F.characters)
     elseif F.view == "setup" then RefreshSetup(F.setup)
     elseif F.view == "list" then RefreshList(F.list)
