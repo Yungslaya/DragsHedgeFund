@@ -61,7 +61,7 @@ Savings Pal used to be called Drags Hedge Fund. Same addon, same settings.
 
 ## More from Dragbag's Emporium
 
-Four free addons with one shared look. Use one, or all four.
+Four addons with one shared look. Use one, or all four.
 
 - **[Battle Buddy](https://www.curseforge.com/wow/addons/dbagsalerts)**: your next spell, timers and reminders, for all nine classes.
 - **[ProfessionPal](https://www.curseforge.com/wow/addons/professionpal)**: one clear next step for every profession, and where to farm it.
