@@ -8,9 +8,9 @@
 
 Savings Pal sets aside a cut of every gold gain for the things you are saving for, and reminds you to put it away.
 
-[![Watch the video: four addons with one new look](https://img.youtube.com/vi/2W8BDpfz9jg/maxresdefault.jpg)](https://youtu.be/2W8BDpfz9jg)
+[![Watch the video: Save gold for your mount](https://img.youtube.com/vi/DPzWoszvz58/maxresdefault.jpg)](https://youtu.be/DPzWoszvz58)
 
-**[Watch the video on YouTube](https://youtu.be/2W8BDpfz9jg)**
+**[Watch the video on YouTube](https://youtu.be/DPzWoszvz58)**
 
 ## At a glance
 
