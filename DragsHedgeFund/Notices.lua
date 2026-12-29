@@ -166,12 +166,12 @@ end
 -- "/savings news" opens it again. Shared ornate news window for the addon family.
 
 local NEWS = {
+    { v = "1.8.1", date = "2026-12-28", items = { { "New icon and name", "A new icon, and the maker is now called Undergeared." } }, notes = {  } },
     { v = "1.8.0", date = "2026-12-24", items = { { "Know before you buy", "Point at an item at a vendor, or a skill at a trainer, and the tooltip says when buying it would use your savings, and how much. You can turn it off in Options." }, { "Tidier Goals page", "Adding a goal now sits right under your goals, with no big empty space." }, { "Cleaner home page", "The gold of all your characters sits inside the top card." } }, notes = {  } },
     { v = "1.7.3", date = "2026-12-06", items = { { "Shared Goals across alts", "Alts on the same realm now really share their goals. Older shared goals move over by themselves when each alt logs in. If that would make more than 5, the extra goals are kept aside and a chat line tells you." }, { "Alt gold kept right", "The Characters list keeps each alt's real gold. Each alt shows its gold after it logs in once." }, { "No surprise at login", "Logging in or reloading no longer counts the gold you already have as new money." }, { "Safer version alerts", "Only your group or guild can tell you a newer version is out, and odd messages are ignored." } }, notes = {  } },
     { v = "1.7.2", date = "2026-12-02", items = { { "Coin labels back", "The Edit saved boxes say Gold, Silver and Copper again (they were blank)." }, { "More of it translated", "Every window and setting now shows in German, French, Spanish, Russian and Chinese too." } }, notes = {  } },
     { v = "1.7.1", date = "2026-11-21", items = { { "Overlay text fixed", "A long goal name no longer runs under the gold numbers. It now stops before them." }, { "Percent saved moved", "How far along a goal is now shows on the line under the bar." } }, notes = {  } },
     { v = "1.7.0", date = "2026-11-21", items = { { "New look", "The window, overlay and mailbox panel have a stone frame with gold corners, new fonts and red gold-edged buttons. Our other addons now look the same." }, { "Tabs show where you are", "This character or Shared goals has a gold line under it." }, { "What's new window", "After an update, one window shows what changed, with a tab for each of our addons you have. Type |cffffffff/savings news|r to see it again." } }, notes = {  } },
-    { v = "1.6.0", date = "2026-11-18", items = { { "New look", "The window, overlay and mailbox panel now look like a big WoW tooltip, the same as ProfessionPal, Market Ledger and Battle Buddy." }, { "Gold coach", "The first tip is now about what to do right now: sell grays when a vendor is open, train only what you use while you are still saving, buy a bag for an empty bag slot, or pick up a gathering profession. It only shows a line of text. Type |cffffffff/gg coach|r to turn it off." }, { "Mount goals fixed", "The ready-made mount goals asked for too much gold. Riding is 100 gold at level 40 and 1,000 gold at level 60, and your first mount at each step is free. New goals use those numbers. Goals you already made are not changed." }, { "Five more languages", "Savings Pal now shows its windows, buttons, tips and messages in German, French, Spanish, Russian and Simplified Chinese when your game uses that language. The note in your savings mail stays in English. Only English has been tested in the game. If something looks wrong in your language, please report it." } }, notes = {  } },
 }                 -- { { v = "1.2.5", date = "...", items = { "..." }, notes = { "..." } }, ... } newest first
 local ICON = "Interface\\Icons\\INV_Misc_Coin_01"
 local SLASH_KEY, SLASH = "DRAGSHEDGEFUND", "/savings"
@@ -222,7 +222,7 @@ local function button(parent, value, w, fn, red)
     b:SetScript("OnClick", fn)
     return b
 end
-local KIT = 5
+local KIT = 6
 local HUB = _G.DragbagAddonsNews
 if type(HUB) ~= "table" then HUB = { addons = {}, order = {} }; _G.DragbagAddonsNews = HUB end
 if (HUB.kit or 0) < KIT then
@@ -252,7 +252,7 @@ if (HUB.kit or 0) < KIT then
         local mid=f:CreateTexture(nil,"BACKGROUND"); mid:SetTexture(MEDIA .. "news-mid.tga")
         mid:SetPoint("TOPLEFT",top,"BOTTOMLEFT"); mid:SetPoint("BOTTOMRIGHT",bot,"TOPRIGHT")
         mid:SetTexCoord(0,890/1024,0,160/256)
-        local brand = label(f,170,12,560,26,"DRAGBAG’S EMPORIUM",15,TITLE,true); brand:SetJustifyH("CENTER")
+        local brand = label(f,170,12,560,26,"UNDERGEARED",15,TITLE,true); brand:SetJustifyH("CENTER")
         f.title = label(f,100,52,700,60,"WHAT’S NEW",43,TITLE,true); f.title:SetJustifyH("CENTER")
         f.sub = label(f,90,128,720,28,"",17); f.sub:SetJustifyH("CENTER")
         local close = CreateFrame("Button",nil,f,"BackdropTemplate")

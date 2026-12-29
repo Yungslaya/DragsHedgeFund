@@ -59,7 +59,7 @@ Only English has been tested in the game. The other languages are new and may ha
 
 Savings Pal used to be called Drags Hedge Fund. Same addon, same settings.
 
-## More from Dragbag's Emporium
+## More from Undergeared
 
 Four addons with one shared look. Use one, or all four.
 
@@ -69,6 +69,7 @@ Four addons with one shared look. Use one, or all four.
 
 ## What's new
 
+- **1.8.1:** A new icon, and the maker is now called Undergeared. Fully restart WoW after updating.
 - **1.8.0:** Vendor and trainer tooltips say when buying something would use your savings, and the Goals page is tidier. Type `/reload` after updating.
 - **1.7.3:** Shared Goals now work across alts on the same realm, each alt's gold is kept right, and logging in no longer counts the gold you already have as new money. Type `/reload` after updating.
 - **1.7.2:** the Edit saved boxes say Gold, Silver and Copper again, and every window is translated into German, French, Spanish, Russian and Chinese. Type `/reload` after updating.

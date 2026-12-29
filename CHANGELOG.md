@@ -2,6 +2,12 @@
 
 Every released version, newest first.
 
+## 1.8.1 (2026-12-28)
+
+- **New icon and name.** A new icon, and the maker is now called Undergeared.
+
+Fully restart WoW after updating.
+
 ## 1.8.0 (2026-12-24)
 
 - **Know before you buy.** Point at an item at a vendor, or a skill at a trainer, and the tooltip says when buying it would use your savings, and how much. You can turn it off in Options.
